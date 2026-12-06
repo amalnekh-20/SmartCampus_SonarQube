@@ -254,8 +254,7 @@ export function ProtectedRoute({ children, roles, redirectTo = '/login', fallbac
 
   if (loading) {
     return (
-      <div role="status" aria-live="polite"
-        style={{ minHeight: '60vh', display: 'grid', placeItems: 'center', color: '#64748b' }}>
+      <div role="status" aria-live="polite" className="sc-session-loading">
         Chargement de la session…
       </div>
     )

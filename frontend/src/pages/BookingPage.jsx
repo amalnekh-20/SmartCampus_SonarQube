@@ -147,24 +147,24 @@ function FacilitySummary({ facility, booking }) {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gap: '.45rem', fontSize: '.9rem', color: '#334155' }}>
+      <div style={{ display: 'grid', gap: '.45rem', fontSize: '.9rem', color: 'var(--sc-text-2)' }}>
         <span style={{ display: 'flex', gap: '.5rem', alignItems: 'center' }}><Ico.Pin />{facility.location}</span>
         <span style={{ display: 'flex', gap: '.5rem', alignItems: 'center' }}><Ico.Users />{facility.capacity} places</span>
         {facility.requires_approval && (
-          <span style={{ display: 'flex', gap: '.5rem', alignItems: 'center', color: '#b45309' }}>
+          <span style={{ display: 'flex', gap: '.5rem', alignItems: 'center', color: 'var(--sc-warning-text)' }}>
             <Ico.Shield />Réservation soumise à validation
           </span>
         )}
       </div>
 
-      {facility.description && <p style={{ color: '#475569', fontSize: '.9rem' }}>{facility.description}</p>}
+      {facility.description && <p style={{ color: 'var(--sc-text-3)', fontSize: '.9rem' }}>{facility.description}</p>}
 
       {facility.amenities?.length > 0 && (
         <div className="sc-tags">{facility.amenities.map((a) => <span key={a} className="sc-tag">{a}</span>)}</div>
       )}
 
       {booking && (
-        <div style={{ borderTop: '1px solid #eef2f7', paddingTop: '1rem', display: 'grid', gap: '.4rem', fontSize: '.88rem' }}>
+        <div style={{ borderTop: '1px solid var(--sc-border-soft)', paddingTop: '1rem', display: 'grid', gap: '.4rem', fontSize: '.88rem' }}>
           <strong>Réservation actuelle n°{booking.id}</strong>
           <span>{format(parseISO(booking.date), 'EEEE d MMMM yyyy', { locale: fr })}, {booking.start_time} – {booking.end_time}</span>
           <span><StatusBadge status={booking.status} /></span>
@@ -185,7 +185,7 @@ function SuccessCard({ booking, editing, onBookAgain }) {
   return (
     <div className="sc-card sc-card-body" role="status" style={{ display: 'grid', gap: '1rem', justifyItems: 'start' }}>
       <span style={{ width: 52, height: 52, borderRadius: '50%', display: 'grid', placeItems: 'center',
-        background: pending ? '#fff7e6' : '#ecfdf3', color: pending ? '#b45309' : '#15803d' }}>
+        background: pending ? 'var(--sc-warning-bg)' : 'var(--sc-success-bg)', color: pending ? 'var(--sc-warning-text)' : 'var(--sc-success-text)' }}>
         {pending ? <Ico.Clock width={26} height={26} /> : <Ico.Check width={26} height={26} />}
       </span>
       <div>
