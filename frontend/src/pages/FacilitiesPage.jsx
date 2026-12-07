@@ -34,6 +34,7 @@ const toISODate = (d) => format(d, 'yyyy-MM-dd')
 
 /* ══════════════════════════════════════════════════════════════════════════
    Styles (même palette que les pages de connexion / inscription)
+   Ce bloc définit uniquement la présentation responsive de la page des salles.
    ══════════════════════════════════════════════════════════════════════════ */
 const css = `
 .sc-fac {
@@ -236,6 +237,7 @@ const I = {
 
 /* ── Composants utilitaires ───────────────────────────────────────────── */
 function useDebounced(value, delay = 300) {
+  // Limite les appels API pendant la saisie dans le champ de recherche.
   const [debounced, setDebounced] = useState(value)
   useEffect(() => {
     const t = setTimeout(() => setDebounced(value), delay)
@@ -245,6 +247,7 @@ function useDebounced(value, delay = 300) {
 }
 
 function Modal({ title, subtitle, size = '', onClose, children, footer, labelId }) {
+  // Garde la référence active à la fermeture pour les gestionnaires clavier.
   const ref = useRef(null)
   const onCloseRef = useRef(onClose)
   useEffect(() => { onCloseRef.current = onClose })
@@ -298,6 +301,7 @@ const EMPTY_FORM = { name: '', location: '', facility_type: 'room', capacity: ''
   amenities: [], image_url: '', requires_approval: false }
 
 function validateFacility(f) {
+  // Contrôle côté navigateur avant l'envoi du formulaire à l'API.
   const e = {}
   const name = f.name.trim()
   if (!name) e.name = 'Le nom est obligatoire.'
@@ -316,6 +320,7 @@ function validateFacility(f) {
 }
 
 function FacilityFormModal({ initial, onClose, onSaved }) {
+  // initial vaut null pour une création ou contient la salle à modifier.
   const editing = !!initial
   const [form, setForm] = useState(() => (initial ? {
     name: initial.name, location: initial.location, facility_type: initial.facility_type || 'other',
@@ -348,6 +353,7 @@ function FacilityFormModal({ initial, onClose, onSaved }) {
   }
 
   const submit = async (e) => {
+    // Valide tous les champs, puis utilise POST pour créer ou PUT pour modifier.
     e.preventDefault()
     setTouched({ name: true, location: true, capacity: true, facility_type: true, description: true, image_url: true, amenities: true })
     if (Object.keys(errors).length) return
@@ -474,6 +480,7 @@ function FacilityFormModal({ initial, onClose, onSaved }) {
 
 /* ── Panneau de disponibilités ────────────────────────────────────────── */
 function AvailabilityModal({ facility, onClose }) {
+  // Initialise la vue sur la semaine courante et sur le jour sélectionné.
   const navigate = useNavigate()
   const today = useMemo(() => startOfDay(new Date()), [])
   const [weekStart, setWeekStart] = useState(today)
@@ -484,6 +491,7 @@ function AvailabilityModal({ facility, onClose }) {
   const info = typeInfo(facility.facility_type)
 
   useEffect(() => {
+    // Charge une synthèse hebdomadaire annulable lors du changement de semaine.
     const controller = new AbortController()
     setWeekError('')
     api.get('/availability/week', { params: { facility_id: facility.id, start_date: toISODate(weekStart) }, signal: controller.signal })
@@ -597,6 +605,7 @@ function AvailabilityModal({ facility, onClose }) {
 export default function FacilitiesPage() {
   const { isAdmin } = useAuth()
 
+  // Résultat de la recherche et état global de chargement de la page.
   const [facilities, setFacilities] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -607,8 +616,10 @@ export default function FacilitiesPage() {
   const [minCapacity, setMinCapacity] = useState('')
   const [sort, setSort] = useState('name')
   const [includeInactive, setIncludeInactive] = useState(false)
+  // Attend la fin de la saisie avant d'envoyer la recherche au backend.
   const debouncedSearch = useDebounced(search.trim())
 
+  // États des fenêtres modales, opérations administrateur et notifications.
   const [formTarget, setFormTarget] = useState(undefined) // undefined: fermé, null: création, objet: édition
   const [viewTarget, setViewTarget] = useState(null)
   const [confirmTarget, setConfirmTarget] = useState(null)
@@ -617,6 +628,7 @@ export default function FacilitiesPage() {
 
   useEffect(() => { document.title = 'Salles · SmartCampus' }, [])
 
+  // Crée une notification temporaire et retire automatiquement celle dont le délai est écoulé.
   const notify = useCallback((message, type = 'success') => {
     const id = Date.now() + Math.random()
     setToasts((t) => [...t, { id, message, type }])
@@ -625,6 +637,7 @@ export default function FacilitiesPage() {
   const dismiss = (id) => setToasts((t) => t.filter((x) => x.id !== id))
 
   useEffect(() => {
+    // Requête annulable afin d'éviter de mettre à jour la page après un changement de filtre.
     const controller = new AbortController()
     setLoading(true)
     setError('')
@@ -641,6 +654,7 @@ export default function FacilitiesPage() {
     return () => controller.abort()
   }, [debouncedSearch, type, minCapacity, includeInactive, isAdmin, reloadTick])
 
+  // Copie les salles avant le tri afin de ne jamais modifier directement l'état React.
   const sorted = useMemo(() => [...facilities].sort(SORTS[sort].fn), [facilities, sort])
   const hasFilters = !!(search || type || minCapacity)
   const resetFilters = () => { setSearch(''); setType(''); setMinCapacity('') }

@@ -29,7 +29,7 @@ class DataSeederPostgresIntegrationTest {
     static void database(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", () -> System.getenv("TEST_DATABASE_URL"));
         registry.add("spring.datasource.username", () -> envOr("TEST_DATABASE_USERNAME", "smart"));
-        registry.add("spring.datasource.password", () -> envOr("TEST_DATABASE_PASSWORD", "smart123"));
+        registry.add("spring.datasource.password", () -> envOr("TEST_DATABASE_PASSWORD", "Psg@2225"));
     }
 
     private static String envOr(String name, String fallback) {

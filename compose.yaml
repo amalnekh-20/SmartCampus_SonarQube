@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: smartcampus
       POSTGRES_USER: smart
-      POSTGRES_PASSWORD: smart123
+      POSTGRES_PASSWORD: Psg@2225
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -24,7 +24,7 @@ services:
       SPRING_PROFILES_ACTIVE: dev
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/smartcampus
       SPRING_DATASOURCE_USERNAME: smart
-      SPRING_DATASOURCE_PASSWORD: smart123
+      SPRING_DATASOURCE_PASSWORD: Psg@2225
     volumes:
       - smartcampus-data:/app/data
     depends_on:

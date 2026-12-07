@@ -21,6 +21,7 @@ import java.util.Optional;
 @Repository
 public interface FacilityRepository extends JpaRepository<Facility, Long>, JpaSpecificationExecutor<Facility> {
 
+    // Recherche une salle uniquement lorsqu'elle est actuellement active.
     Optional<Facility> findByIdAndIsActiveTrue(Long id);
 
     /**
