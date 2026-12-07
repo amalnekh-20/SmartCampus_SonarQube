@@ -25,10 +25,12 @@ import java.util.Locale;
 @Slf4j
 public class FacilityService {
 
+    // Repository utilisé pour toutes les opérations JPA sur les salles.
     private final FacilityRepository facilityRepository;
 
     // ── Consultation, recherche et filtres ───────────────────────────────────
     /**
+     * Récupère les salles correspondant aux critères de recherche et de filtrage.
      * @param type            type exact (room, lab, ...) ou null
      * @param search          texte recherché dans le nom, la localisation, la description
      * @param minCapacity     capacité minimale incluse
@@ -38,20 +40,25 @@ public class FacilityService {
     @Transactional(readOnly = true)
     public List<FacilityResponse> getAll(String type, String search, Integer minCapacity,
                                          Integer maxCapacity, boolean includeInactive) {
+        // Refuse une plage de capacité incohérente avant toute requête en base.
         if (minCapacity != null && maxCapacity != null && minCapacity > maxCapacity) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "La capacité minimale doit être inférieure ou égale à la capacité maximale");
         }
 
+        // Construction dynamique des filtres JPA selon les paramètres réellement fournis.
         Specification<Facility> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
+            // Les visiteurs ne voient pas les salles désactivées.
             if (!includeInactive) predicates.add(cb.isTrue(root.get("isActive")));
 
+            // Normalise le type pour retrouver uniquement les valeurs prises en charge.
             if (StringUtils.hasText(type)) {
                 predicates.add(cb.equal(root.get("facilityType"), type.trim().toLowerCase(Locale.ROOT)));
             }
 
+            // Recherche insensible à la casse dans le nom, la localisation et la description.
             if (StringUtils.hasText(search)) {
                 String pattern = "%" + escapeLike(search.trim().toLowerCase(Locale.ROOT)) + "%";
                 predicates.add(cb.or(
@@ -61,17 +68,22 @@ public class FacilityService {
                 ));
             }
 
+            // Applique les bornes de capacité lorsque celles-ci sont présentes.
             if (minCapacity != null) predicates.add(cb.greaterThanOrEqualTo(root.get("capacity"), minCapacity));
             if (maxCapacity != null) predicates.add(cb.lessThanOrEqualTo(root.get("capacity"), maxCapacity));
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 
+        // Trie les résultats par nom croissant et convertit chaque entité en DTO.
         return facilityRepository.findAll(spec, Sort.by("name").ascending()).stream()
                 .map(FacilityResponse::from)
                 .toList();
     }
 
+    /**
+     * Recherche une salle par son identifiant, avec ou sans accès aux salles désactivées.
+     */
     @Transactional(readOnly = true)
     public FacilityResponse getById(Long id, boolean includeInactive) {
         Facility facility = includeInactive
@@ -81,6 +93,7 @@ public class FacilityService {
     }
 
     // ── Administration ───────────────────────────────────────────────────────
+    // Crée une nouvelle salle active et normalise les champs textuels reçus.
     @Transactional
     public FacilityResponse create(FacilityRequest req) {
         Facility facility = Facility.builder()
@@ -105,6 +118,7 @@ public class FacilityService {
     public FacilityResponse update(Long id, FacilityRequest req) {
         Facility facility = facilityRepository.findById(id).orElseThrow(() -> notFound(id));
 
+        // Remplace les champs modifiables tout en conservant les données techniques de l'entité.
         facility.setName(req.getName().trim());
         facility.setLocation(req.getLocation().trim());
         facility.setCapacity(req.getCapacity());
@@ -127,6 +141,7 @@ public class FacilityService {
         return FacilityResponse.from(facilityRepository.save(facility));
     }
 
+    // Réactive une salle existante, sans recréer son historique ni ses données.
     @Transactional
     public FacilityResponse activate(Long id) {
         Facility facility = facilityRepository.findById(id).orElseThrow(() -> notFound(id));
@@ -136,14 +151,17 @@ public class FacilityService {
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
+    // Recherche uniquement les salles actuellement actives.
     Facility findActive(Long id) {
         return facilityRepository.findByIdAndIsActiveTrue(id).orElseThrow(() -> notFound(id));
     }
 
+    // Construit une exception HTTP standardisée pour les identifiants introuvables.
     private static ResponseStatusException notFound(Long id) {
         return new ResponseStatusException(HttpStatus.NOT_FOUND, "Salle introuvable : " + id);
     }
 
+    // Supprime les équipements vides et les doublons tout en conservant leur ordre.
     private static List<String> cleanAmenities(List<String> amenities) {
         if (amenities == null) return new ArrayList<>();
         LinkedHashSet<String> unique = new LinkedHashSet<>();
@@ -153,10 +171,12 @@ public class FacilityService {
         return new ArrayList<>(unique);
     }
 
+    // Neutralise les caractères spéciaux utilisés par les requêtes SQL LIKE.
     private static String escapeLike(String value) {
         return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
+    // Transforme une chaîne vide ou composée d'espaces en valeur null.
     private static String trimToNull(String value) {
         return StringUtils.hasText(value) ? value.trim() : null;
     }

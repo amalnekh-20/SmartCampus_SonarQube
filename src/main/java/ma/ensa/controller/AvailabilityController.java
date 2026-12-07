@@ -27,8 +27,13 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AvailabilityController {
 
+    // Service contenant les règles de calcul des créneaux disponibles.
     private final AvailabilityService availabilityService;
 
+    /**
+     * Retourne les créneaux de réservation disponibles pour une salle à une date donnée.
+     * Les bornes horaires sont optionnelles ; elles permettent de limiter l'intervalle affiché.
+     */
     @GetMapping
     public ResponseEntity<Map<String, Object>> getSlots(
             @RequestParam("facility_id") Long facilityId,
@@ -38,6 +43,10 @@ public class AvailabilityController {
         return ResponseEntity.ok(Map.of("data", availabilityService.getSlots(facilityId, date, startTime, endTime)));
     }
 
+    /**
+     * Retourne la disponibilité hebdomadaire à partir d'une date de début.
+     * La vue hebdomadaire regroupe les créneaux sur les sept jours concernés.
+     */
     @GetMapping("/week")
     public ResponseEntity<Map<String, Object>> getWeekly(
             @RequestParam("facility_id") Long facilityId,
@@ -52,16 +61,19 @@ public class AvailabilityController {
         return error(HttpStatus.BAD_REQUEST, "Paramètre obligatoire manquant : " + ex.getParameterName());
     }
 
+    // Les erreurs de conversion indiquent généralement une date ou un identifiant invalide.
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Map<String, Object>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         return error(HttpStatus.BAD_REQUEST, "Paramètre " + ex.getName() + " invalide");
     }
 
+    // Conserve le code HTTP et le message éventuel transmis par le service ou Spring.
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, Object>> handleStatus(ResponseStatusException ex) {
         return error(ex.getStatusCode(), ex.getReason());
     }
 
+    // Centralise la structure JSON des réponses d'erreur pour toutes les gestionnaires ci-dessus.
     private ResponseEntity<Map<String, Object>> error(HttpStatusCode status, String message) {
         HttpStatus resolved = HttpStatus.resolve(status.value());
         Map<String, Object> body = new LinkedHashMap<>();

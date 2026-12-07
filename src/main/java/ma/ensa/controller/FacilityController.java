@@ -39,8 +39,13 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FacilityController {
 
+    // Service contenant les règles métier de gestion du catalogue des salles.
     private final FacilityService facilityService;
 
+    /**
+     * Liste les salles avec les filtres facultatifs.
+     * Les salles désactivées sont incluses uniquement pour un utilisateur administrateur.
+     */
     @GetMapping
     public ResponseEntity<Map<String, List<FacilityResponse>>> getAll(
             @RequestParam(required = false) String type,
@@ -54,18 +59,30 @@ public class FacilityController {
                 facilityService.getAll(type, search, minCapacity, maxCapacity, inactive)));
     }
 
+    /**
+     * Retourne une salle à partir de son identifiant.
+     * Les administrateurs peuvent consulter les détails des salles désactivées.
+     */
     @GetMapping("/{id}")
     public ResponseEntity<Map<String, FacilityResponse>> getById(@PathVariable Long id,
                                                                  @AuthenticationPrincipal User user) {
         return ResponseEntity.ok(Map.of("data", facilityService.getById(id, isAdmin(user))));
     }
 
+    /**
+     * Crée une nouvelle salle.
+     * L'accès à cette opération est réservé aux administrateurs.
+     */
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, FacilityResponse>> create(@Valid @RequestBody FacilityRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("data", facilityService.create(req)));
     }
 
+    /**
+     * Met à jour les informations d'une salle existante.
+     * Cette opération est réservée aux administrateurs.
+     */
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, FacilityResponse>> update(@PathVariable Long id,
@@ -73,24 +90,34 @@ public class FacilityController {
         return ResponseEntity.ok(Map.of("data", facilityService.update(id, req)));
     }
 
+    /**
+     * Désactive une salle au lieu de supprimer définitivement ses données.
+     * Cette opération est réservée aux administrateurs.
+     */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, FacilityResponse>> deactivate(@PathVariable Long id) {
         return ResponseEntity.ok(Map.of("data", facilityService.deactivate(id)));
     }
 
+    /**
+     * Réactive une salle précédemment désactivée.
+     * Cette opération est réservée aux administrateurs.
+     */
     @PatchMapping("/{id}/activate")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, FacilityResponse>> activate(@PathVariable Long id) {
         return ResponseEntity.ok(Map.of("data", facilityService.activate(id)));
     }
 
+    // Vérifie si l'utilisateur connecté possède le rôle administrateur.
     private static boolean isAdmin(User user) {
         return user != null && user.getRole() == User.Role.ADMIN;
     }
 
     // ── Gestion des erreurs propres à ce contrôleur ──────────────────────────
 
+    // Transforme les erreurs Bean Validation en une réponse JSON indexée par champ.
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> fields = ex.getBindingResult().getFieldErrors().stream()
@@ -103,21 +130,25 @@ public class FacilityController {
         return error(HttpStatus.BAD_REQUEST, message, fields);
     }
 
+    // Retourne une erreur lorsque le corps JSON ne peut pas être lu ou désérialisé.
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, Object>> handleUnreadable(HttpMessageNotReadableException ex) {
         return error(HttpStatus.BAD_REQUEST, "Corps de requête JSON invalide", null);
     }
 
+    // Signale qu'un paramètre ne correspond pas au type Java attendu.
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Map<String, Object>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         return error(HttpStatus.BAD_REQUEST, "Paramètre " + ex.getName() + " invalide", null);
     }
 
+    // Conserve le statut HTTP et le message produits par une ResponseStatusException.
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, Object>> handleStatus(ResponseStatusException ex) {
         return error(ex.getStatusCode(), ex.getReason(), null);
     }
 
+    // Construit une réponse d'erreur uniforme avec horodatage et détails facultatifs.
     private ResponseEntity<Map<String, Object>> error(HttpStatusCode status, String message, Object details) {
         HttpStatus resolved = HttpStatus.resolve(status.value());
         Map<String, Object> body = new LinkedHashMap<>();
