@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import Header from '../components/Header'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -12,37 +13,23 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
    ══════════════════════════════════════════════════════════════════════════ */
 export const authStyles = `
 .sc-auth {
-  --sc-navy: #0b1f4b;
-  --sc-navy-2: #132e6b;
-  --sc-primary: #2152d9;
-  --sc-primary-hover: #1a43b8;
-  --sc-primary-ring: rgba(33, 82, 217, .18);
-  --sc-gold: #f5b82e;
-  --sc-text: #0f172a;
-  --sc-muted: #64748b;
-  --sc-border: #dbe2ee;
-  --sc-bg: #f4f7fc;
-  --sc-danger: #dc2626;
-  --sc-danger-bg: #fef2f2;
-  --sc-success: #16a34a;
-  --sc-warning: #d97706;
   position: fixed; inset: 0; overflow-y: auto;
-  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  background: var(--sc-bg); color: var(--sc-text); color-scheme: light;
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--sc-bg); color: var(--sc-text);
+  font-family: var(--sc-font);
   text-align: left; line-height: 1.5; z-index: 1;
 }
 .sc-auth *, .sc-auth *::before, .sc-auth *::after { box-sizing: border-box; }
+.sc-auth-body { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: calc(100vh - 64px); }
 
 /* ── Panneau de marque ─────────────────────────────────────────────────── */
 .sc-auth-brand {
-  position: sticky; top: 0; min-height: 100vh; overflow: hidden;
+  position: sticky; top: 64px; min-height: calc(100vh - 64px); overflow: hidden;
   display: flex; flex-direction: column; justify-content: space-between;
   padding: clamp(2rem, 4vw, 3.5rem); color: #fff;
   background:
     radial-gradient(circle at 85% 10%, rgba(245,184,46,.22), transparent 38%),
     radial-gradient(circle at 10% 90%, rgba(80,130,255,.35), transparent 45%),
-    linear-gradient(150deg, var(--sc-navy) 0%, var(--sc-navy-2) 55%, #1d3f8f 100%);
+    linear-gradient(150deg, var(--sc-navy) 0%, var(--sc-navy-2) 55%, var(--sc-navy-3) 100%);
 }
 .sc-auth-brand::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
@@ -53,13 +40,8 @@ export const authStyles = `
   mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
 }
 .sc-auth-brand > * { position: relative; z-index: 1; }
-.sc-auth-logo { display: flex; align-items: center; gap: .75rem; font-weight: 700; font-size: 1.25rem; letter-spacing: -.01em; }
-.sc-auth-logo-mark {
-  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--sc-gold), #ffd772); color: var(--sc-navy);
-  box-shadow: 0 8px 24px rgba(245,184,46,.35);
-}
-.sc-auth-logo small { display: block; font-size: .72rem; font-weight: 500; opacity: .7; letter-spacing: .04em; text-transform: uppercase; }
+.sc-auth-eyebrow { align-self: flex-start; display: inline-flex; align-items: center; gap: .5rem; padding: .3rem .8rem; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.sc-auth-eyebrow svg { color: var(--sc-gold); width: 16px; height: 16px; }
 .sc-auth-hero h1 { font-size: clamp(1.9rem, 3.2vw, 2.75rem); line-height: 1.15; margin: 0 0 1rem; font-weight: 800; letter-spacing: -.02em; }
 .sc-auth-hero h1 span { color: var(--sc-gold); }
 .sc-auth-hero p { margin: 0; max-width: 30rem; color: rgba(255,255,255,.78); font-size: 1.02rem; }
@@ -70,9 +52,9 @@ export const authStyles = `
 .sc-auth-brand-foot { font-size: .8rem; color: rgba(255,255,255,.55); }
 
 /* ── Panneau formulaire ────────────────────────────────────────────────── */
-.sc-auth-main { display: flex; align-items: center; justify-content: center; padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem); min-height: 100vh; }
+.sc-auth-main { display: flex; align-items: center; justify-content: center; padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem); min-height: calc(100vh - 64px); }
 .sc-auth-card {
-  width: 100%; max-width: 440px; background: #fff; border: 1px solid #e6ebf3; border-radius: 20px;
+  width: 100%; max-width: 440px; background: var(--sc-surface); border: 1px solid var(--sc-border-soft); border-radius: 20px;
   padding: clamp(1.5rem, 4vw, 2.5rem);
   box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 18px 48px -12px rgba(15,23,42,.12);
   animation: sc-auth-in .45s ease both;
@@ -84,30 +66,30 @@ export const authStyles = `
 
 .sc-auth-alert { display: flex; gap: .6rem; align-items: flex-start; padding: .8rem .95rem; border-radius: 12px; font-size: .9rem; margin-bottom: 1.25rem; border: 1px solid; }
 .sc-auth-alert svg { flex: none; margin-top: 2px; }
-.sc-auth-alert.sc-error { background: var(--sc-danger-bg); border-color: #fecaca; color: #991b1b; }
-.sc-auth-alert.sc-info { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+.sc-auth-alert.sc-error { background: var(--sc-danger-bg); border-color: var(--sc-danger-bd); color: var(--sc-danger-text); }
+.sc-auth-alert.sc-info { background: var(--sc-primary-soft); border-color: var(--sc-info-bd); color: var(--sc-info-text); }
 
 .sc-auth-form { display: grid; gap: 1.05rem; }
 .sc-auth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .sc-auth-field { display: grid; gap: .4rem; }
-.sc-auth-label { display: flex; justify-content: space-between; align-items: baseline; font-size: .86rem; font-weight: 600; color: #1e293b; }
+.sc-auth-label { display: flex; justify-content: space-between; align-items: baseline; font-size: .86rem; font-weight: 600; color: var(--sc-text); }
 .sc-auth-label .sc-opt { font-weight: 400; color: var(--sc-muted); font-size: .78rem; }
 .sc-auth-control { position: relative; }
-.sc-auth-control > svg.sc-icon { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; transition: color .15s; }
+.sc-auth-control > svg.sc-icon { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--sc-faint); pointer-events: none; transition: color .15s; }
 .sc-auth input.sc-auth-input, .sc-auth select.sc-auth-input {
   width: 100%; height: 46px; padding: 0 .9rem 0 2.6rem; font: inherit; font-size: .95rem; color: var(--sc-text);
-  background: #fff; border: 1.5px solid var(--sc-border); border-radius: 12px; outline: none;
+  background: var(--sc-surface); border: 1.5px solid var(--sc-border); border-radius: 12px; outline: none;
   transition: border-color .15s, box-shadow .15s, background .15s; appearance: none;
 }
 .sc-auth select.sc-auth-input { padding-right: 2.4rem; cursor: pointer;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right .85rem center; }
 .sc-auth input.sc-auth-input.sc-has-toggle { padding-right: 3rem; }
-.sc-auth input.sc-auth-input::placeholder { color: #a3afc2; }
-.sc-auth .sc-auth-input:hover { border-color: #c3cde0; }
+.sc-auth input.sc-auth-input::placeholder { color: var(--sc-faint); }
+.sc-auth .sc-auth-input:hover { border-color: var(--sc-border-strong); }
 .sc-auth .sc-auth-input:focus { border-color: var(--sc-primary); box-shadow: 0 0 0 4px var(--sc-primary-ring); }
 .sc-auth-control:focus-within > svg.sc-icon { color: var(--sc-primary); }
-.sc-auth .sc-auth-input[aria-invalid="true"] { border-color: var(--sc-danger); background: #fffafa; }
+.sc-auth .sc-auth-input[aria-invalid="true"] { border-color: var(--sc-danger); background: var(--sc-danger-bg); }
 .sc-auth .sc-auth-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px rgba(220,38,38,.15); }
 .sc-auth-field-error { display: flex; gap: .35rem; align-items: center; color: var(--sc-danger); font-size: .8rem; }
 .sc-auth-hint { color: var(--sc-muted); font-size: .8rem; }
@@ -115,15 +97,15 @@ export const authStyles = `
 .sc-auth button.sc-auth-toggle {
   position: absolute; right: .35rem; top: 50%; transform: translateY(-50%);
   width: 38px; height: 38px; padding: 0; border: 0; border-radius: 9px; background: transparent;
-  color: #64748b; display: grid; place-items: center; cursor: pointer;
+  color: var(--sc-muted); display: grid; place-items: center; cursor: pointer;
 }
-.sc-auth button.sc-auth-toggle:hover { background: #f1f5f9; color: var(--sc-text); }
+.sc-auth button.sc-auth-toggle:hover { background: var(--sc-neutral-bg); color: var(--sc-text); }
 .sc-auth button.sc-auth-toggle:focus-visible { outline: 2px solid var(--sc-primary); outline-offset: 1px; }
 
 .sc-auth button.sc-auth-submit {
   position: relative; height: 48px; margin-top: .35rem; border: 0; border-radius: 12px; padding: 0 1.2rem;
   font: inherit; font-weight: 650; font-size: .98rem; color: #fff; cursor: pointer;
-  background: linear-gradient(180deg, #2a5ff0, var(--sc-primary));
+  background: linear-gradient(180deg, var(--sc-primary-2), var(--sc-primary));
   box-shadow: 0 1px 0 rgba(255,255,255,.15) inset, 0 8px 20px -6px rgba(33,82,217,.55);
   display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
   transition: transform .12s, box-shadow .15s, filter .15s;
@@ -138,33 +120,33 @@ export const authStyles = `
 .sc-auth-footer { margin: 1.5rem 0 0; text-align: center; color: var(--sc-muted); font-size: .92rem; }
 .sc-auth a.sc-auth-link { color: var(--sc-primary); font-weight: 600; text-decoration: none; }
 .sc-auth a.sc-auth-link:hover { text-decoration: underline; color: var(--sc-primary-hover); }
-.sc-auth-divider { height: 1px; background: #eef2f7; margin: 1.5rem 0 0; }
+.sc-auth-divider { height: 1px; background: var(--sc-border-soft); margin: 1.5rem 0 0; }
 
 /* Choix du rôle */
 .sc-auth-roles { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; border: 0; padding: 0; margin: 0; min-width: 0; }
-.sc-auth-roles legend { padding: 0; margin-bottom: .4rem; font-size: .86rem; font-weight: 600; color: #1e293b; }
+.sc-auth-roles legend { padding: 0; margin-bottom: .4rem; font-size: .86rem; font-weight: 600; color: var(--sc-text); }
 .sc-auth-role { position: relative; display: flex; gap: .7rem; align-items: center; padding: .8rem .9rem; border: 1.5px solid var(--sc-border); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s, box-shadow .15s; }
-.sc-auth-role:hover { border-color: #c3cde0; }
+.sc-auth-role:hover { border-color: var(--sc-border-strong); }
 .sc-auth-role input { position: absolute; opacity: 0; pointer-events: none; }
-.sc-auth-role svg { flex: none; width: 36px; height: 36px; padding: 8px; border-radius: 10px; background: #f1f5f9; color: #475569; transition: background .15s, color .15s; }
+.sc-auth-role svg { flex: none; width: 36px; height: 36px; padding: 8px; border-radius: 10px; background: var(--sc-neutral-bg); color: var(--sc-text-3); transition: background .15s, color .15s; }
 .sc-auth-role strong { display: block; font-size: .9rem; color: var(--sc-text); }
 .sc-auth-role span { display: block; font-size: .76rem; color: var(--sc-muted); }
-.sc-auth-role.sc-checked { border-color: var(--sc-primary); background: #f5f8ff; box-shadow: 0 0 0 3px var(--sc-primary-ring); }
+.sc-auth-role.sc-checked { border-color: var(--sc-primary); background: var(--sc-primary-soft); box-shadow: 0 0 0 3px var(--sc-primary-ring); }
 .sc-auth-role.sc-checked svg { background: var(--sc-primary); color: #fff; }
 .sc-auth-role:has(input:focus-visible) { outline: 2px solid var(--sc-primary); outline-offset: 2px; }
 
 /* Robustesse du mot de passe */
 .sc-auth-strength { display: grid; gap: .45rem; }
 .sc-auth-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.sc-auth-meter i { height: 4px; border-radius: 4px; background: #e2e8f0; transition: background .2s; }
+.sc-auth-meter i { height: 4px; border-radius: 4px; background: var(--sc-border); transition: background .2s; }
 .sc-auth-rules { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .78rem; color: var(--sc-muted); }
 .sc-auth-rules li { display: inline-flex; align-items: center; gap: .3rem; }
 .sc-auth-rules li.sc-ok { color: var(--sc-success); }
 
 /* ── Responsive ────────────────────────────────────────────────────────── */
 @media (max-width: 960px) {
-  .sc-auth { grid-template-columns: 1fr; }
-  .sc-auth-brand { position: relative; min-height: auto; padding: 1.5rem clamp(1rem, 5vw, 2.5rem) 1.75rem; gap: 1.25rem; }
+  .sc-auth-body { grid-template-columns: 1fr; min-height: 0; }
+  .sc-auth-brand { position: relative; top: auto; min-height: auto; padding: 1.5rem clamp(1rem, 5vw, 2.5rem) 1.75rem; gap: 1.25rem; }
   .sc-auth-features, .sc-auth-brand-foot { display: none; }
   .sc-auth-hero h1 { font-size: 1.6rem; margin-bottom: .4rem; }
   .sc-auth-hero p { font-size: .92rem; }
@@ -209,28 +191,27 @@ export function AuthLayout({ children }) {
   return (
     <div className="sc-auth">
       <style>{authStyles}</style>
+      <Header />
+      <div className="sc-auth-body">
+        <aside className="sc-auth-brand">
+          <span className="sc-auth-eyebrow"><Icon.Cap />ENSA Khouribga · Réservation d&apos;espaces</span>
 
-      <aside className="sc-auth-brand">
-        <div className="sc-auth-logo">
-          <span className="sc-auth-logo-mark"><Icon.Cap width={24} height={24} /></span>
-          <span>SmartCampus<small>ENSA Khouribga</small></span>
-        </div>
+          <div className="sc-auth-hero">
+            <h1>Votre campus, <span>connecté</span>.</h1>
+            <p>Réservez salles, laboratoires et équipements, suivez vos demandes
+              et gérez votre vie de campus depuis une seule plateforme.</p>
+            <ul className="sc-auth-features">
+              <li><Icon.Calendar /><div><strong>Réservations en temps réel</strong>Disponibilités des espaces mises à jour instantanément.</div></li>
+              <li><Icon.Bell /><div><strong>Notifications</strong>Confirmations et rappels pour chaque réservation.</div></li>
+              <li><Icon.Shield /><div><strong>Accès sécurisé</strong>Authentification protégée et droits selon votre profil.</div></li>
+            </ul>
+          </div>
 
-        <div className="sc-auth-hero">
-          <h1>Votre campus, <span>connecté</span>.</h1>
-          <p>Réservez salles, laboratoires et équipements, suivez vos demandes
-            et gérez votre vie de campus depuis une seule plateforme.</p>
-          <ul className="sc-auth-features">
-            <li><Icon.Calendar /><div><strong>Réservations en temps réel</strong>Disponibilités des espaces mises à jour instantanément.</div></li>
-            <li><Icon.Bell /><div><strong>Notifications</strong>Confirmations et rappels pour chaque réservation.</div></li>
-            <li><Icon.Shield /><div><strong>Accès sécurisé</strong>Authentification protégée et droits selon votre profil.</div></li>
-          </ul>
-        </div>
+          <p className="sc-auth-brand-foot">© {new Date().getFullYear()} SmartCampus · École Nationale des Sciences Appliquées</p>
+        </aside>
 
-        <p className="sc-auth-brand-foot">© {new Date().getFullYear()} SmartCampus · École Nationale des Sciences Appliquées</p>
-      </aside>
-
-      <main className="sc-auth-main">{children}</main>
+        <main className="sc-auth-main">{children}</main>
+      </div>
     </div>
   )
 }

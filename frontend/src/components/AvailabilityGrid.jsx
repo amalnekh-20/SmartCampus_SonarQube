@@ -17,22 +17,22 @@ const PERIODS = [
 
 const STYLE_ID = 'sc-availability-grid-styles'
 const css = `
-.sc-avail { color: #0f172a; text-align: left; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.sc-avail { color: var(--sc-text); text-align: left; font-family: var(--sc-font); }
 .sc-avail-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-bottom: 1rem; }
-.sc-avail-stat { padding: .7rem .85rem; border-radius: 12px; border: 1px solid #e6ebf3; background: #fff; }
+.sc-avail-stat { padding: .7rem .85rem; border-radius: 12px; border: 1px solid var(--sc-border-soft); background: var(--sc-surface); }
 .sc-avail-stat strong { display: block; font-size: 1.25rem; font-weight: 750; line-height: 1.1; }
-.sc-avail-stat span { font-size: .76rem; color: #64748b; }
-.sc-avail-stat.sc-free strong { color: #15803d; }
-.sc-avail-stat.sc-booked strong { color: #b91c1c; }
-.sc-avail-bar { height: 6px; border-radius: 6px; background: #eef2f7; overflow: hidden; display: flex; margin: -.35rem 0 1rem; }
+.sc-avail-stat span { font-size: .76rem; color: var(--sc-muted); }
+.sc-avail-stat.sc-free strong { color: var(--sc-success-text); }
+.sc-avail-stat.sc-booked strong { color: var(--sc-danger-text); }
+.sc-avail-bar { height: 6px; border-radius: 6px; background: var(--sc-border-soft); overflow: hidden; display: flex; margin: -.35rem 0 1rem; }
 .sc-avail-bar i { display: block; height: 100%; }
-.sc-avail-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .78rem; color: #475569; margin-bottom: .6rem; }
+.sc-avail-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .78rem; color: var(--sc-text-3); margin-bottom: .6rem; }
 .sc-avail-legend span { display: inline-flex; align-items: center; gap: .4rem; }
 .sc-avail-legend i { width: 12px; height: 12px; border-radius: 4px; border: 1.5px solid; }
-.sc-avail-hint { margin: 0 0 .9rem; font-size: .8rem; color: #64748b; }
-.sc-avail-hint b { color: #2152d9; font-weight: 600; }
+.sc-avail-hint { margin: 0 0 .9rem; font-size: .8rem; color: var(--sc-muted); }
+.sc-avail-hint b { color: var(--sc-primary); font-weight: 600; }
 .sc-avail-period { margin-bottom: 1rem; }
-.sc-avail-period h4 { margin: 0 0 .5rem; font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
+.sc-avail-period h4 { margin: 0 0 .5rem; font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sc-muted); }
 .sc-avail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: .45rem; }
 .sc-avail button.sc-slot {
   display: flex; flex-direction: column; align-items: center; gap: 1px; padding: .5rem .25rem; margin: 0;
@@ -41,23 +41,23 @@ const css = `
 }
 .sc-avail button.sc-slot b { font-size: .86rem; font-weight: 650; }
 .sc-avail button.sc-slot small { font-size: .66rem; font-weight: 500; opacity: .85; }
-.sc-slot.sc-free, .sc-avail-legend i.sc-free { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
-.sc-avail button.sc-slot.sc-free:hover { border-color: #22c55e; box-shadow: 0 4px 12px -6px rgba(22,163,74,.5); transform: translateY(-1px); }
-.sc-slot.sc-booked, .sc-avail-legend i.sc-booked { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
-.sc-slot.sc-pending, .sc-avail-legend i.sc-pending { background: #fffbeb; border-color: #fde68a; color: #92400e; }
-.sc-slot.sc-past, .sc-avail-legend i.sc-past { background: #f8fafc; border-color: #e2e8f0; color: #94a3b8; }
-.sc-avail-legend i.sc-selected { background: #2152d9; border-color: #2152d9; }
+.sc-slot.sc-free, .sc-avail-legend i.sc-free { background: var(--sc-success-bg); border-color: var(--sc-success-bd); color: var(--sc-success-text); }
+.sc-avail button.sc-slot.sc-free:hover { border-color: var(--sc-success); box-shadow: 0 4px 12px -6px rgba(22,163,74,.5); transform: translateY(-1px); }
+.sc-slot.sc-booked, .sc-avail-legend i.sc-booked { background: var(--sc-danger-bg); border-color: var(--sc-danger-bd); color: var(--sc-danger-text); }
+.sc-slot.sc-pending, .sc-avail-legend i.sc-pending { background: var(--sc-warning-bg); border-color: var(--sc-warning-bd); color: var(--sc-warning-text); }
+.sc-slot.sc-past, .sc-avail-legend i.sc-past { background: var(--sc-subtle); border-color: var(--sc-border); color: var(--sc-faint); }
+.sc-avail-legend i.sc-selected { background: var(--sc-primary); border-color: var(--sc-primary); }
 .sc-avail button.sc-slot:disabled { cursor: not-allowed; }
-.sc-avail button.sc-slot.sc-range { background: #e0e9ff; border-color: #9db6f7; color: #1e3a8a; }
-.sc-avail button.sc-slot.sc-selected { background: #2152d9; border-color: #2152d9; color: #fff; box-shadow: 0 6px 16px -6px rgba(33,82,217,.7); }
+.sc-avail button.sc-slot.sc-range { background: color-mix(in srgb, var(--sc-primary) 16%, var(--sc-surface)); border-color: var(--sc-info-bd); color: var(--sc-info-text); }
+.sc-avail button.sc-slot.sc-selected { background: var(--sc-primary); border-color: var(--sc-primary); color: #fff; box-shadow: 0 6px 16px -6px rgba(33,82,217,.7); }
 .sc-avail button.sc-slot:focus-visible { outline: 3px solid rgba(33,82,217,.35); outline-offset: 2px; }
 .sc-avail-selection { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
-  padding: .7rem .9rem; border-radius: 12px; background: #eef3ff; border: 1px solid #c7d6fb; color: #1e3a8a; font-size: .88rem; margin-bottom: 1rem; }
-.sc-avail button.sc-avail-link { border: 0; background: none; padding: 0; color: #2152d9; font: inherit; font-weight: 600; cursor: pointer; }
+  padding: .7rem .9rem; border-radius: 12px; background: var(--sc-primary-soft); border: 1px solid var(--sc-info-bd); color: var(--sc-info-text); font-size: .88rem; margin-bottom: 1rem; }
+.sc-avail button.sc-avail-link { border: 0; background: none; padding: 0; color: var(--sc-primary); font: inherit; font-weight: 600; cursor: pointer; }
 .sc-avail button.sc-avail-link:hover { text-decoration: underline; }
-.sc-avail-state { padding: 1.5rem; border-radius: 14px; text-align: center; color: #64748b; font-size: .9rem; background: #f8fafc; border: 1px dashed #dbe2ee; }
-.sc-avail-state.sc-error { color: #991b1b; background: #fef2f2; border-color: #fecaca; }
-.sc-avail-skel { height: 46px; border-radius: 10px; background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 50%, #eef2f7 75%); background-size: 200% 100%; animation: sc-skel 1.2s infinite; }
+.sc-avail-state { padding: 1.5rem; border-radius: 14px; text-align: center; color: var(--sc-muted); font-size: .9rem; background: var(--sc-subtle); border: 1px dashed var(--sc-border); }
+.sc-avail-state.sc-error { color: var(--sc-danger-text); background: var(--sc-danger-bg); border-color: var(--sc-danger-bd); }
+.sc-avail-skel { height: 46px; border-radius: 10px; background: linear-gradient(90deg, var(--sc-border-soft) 25%, var(--sc-subtle) 50%, var(--sc-border-soft) 75%); background-size: 200% 100%; animation: sc-skel 1.2s infinite; }
 @keyframes sc-skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (max-width: 480px) { .sc-avail-grid { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); } .sc-avail-stat strong { font-size: 1.05rem; } }
 @media (prefers-reduced-motion: reduce) { .sc-avail-skel { animation: none; } }
@@ -230,9 +230,9 @@ export default function AvailabilityGrid({ facilityId, date, onSelectSlot, start
             <div className="sc-avail-stat"><strong>{Math.round(((summary.available || 0) / total) * 100)}%</strong><span>de disponibilité</span></div>
           </div>
           <div className="sc-avail-bar" aria-hidden="true">
-            <i style={{ width: pct(summary.available), background: '#22c55e' }} />
-            <i style={{ width: pct(summary.confirmed), background: '#ef4444' }} />
-            <i style={{ width: pct(summary.pending), background: '#f59e0b' }} />
+            <i style={{ width: pct(summary.available), background: 'var(--sc-success)' }} />
+            <i style={{ width: pct(summary.confirmed), background: 'var(--sc-danger)' }} />
+            <i style={{ width: pct(summary.pending), background: 'var(--sc-warning)' }} />
           </div>
         </>
       )}

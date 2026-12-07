@@ -16,24 +16,36 @@ const css = `
 .sc-hist-stat { padding: 1rem 1.15rem; }
 .sc-hist-stat strong { display: block; font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
 .sc-hist-stat span { color: var(--sc-muted); font-size: .84rem; }
-.sc-hist-bar { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 1rem; border-bottom: 1px solid #eef2f7; }
+.sc-hist-bar { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 1rem; border-bottom: 1px solid var(--sc-border-soft); }
 .sc-hist-pills { display: flex; gap: .4rem; flex-wrap: wrap; }
-.sc-bk button.sc-pill { display: inline-flex; align-items: center; gap: .35rem; height: 34px; padding: 0 .8rem; border-radius: 999px; border: 1.5px solid var(--sc-border); background: #fff; color: #334155; font: inherit; font-size: .83rem; font-weight: 550; cursor: pointer; }
+.sc-bk button.sc-pill { display: inline-flex; align-items: center; gap: .35rem; height: 34px; padding: 0 .8rem; border-radius: 999px; border: 1.5px solid var(--sc-border); background: var(--sc-surface); color: var(--sc-text-2); font: inherit; font-size: .83rem; font-weight: 550; cursor: pointer; }
 .sc-bk button.sc-pill small { color: var(--sc-muted); font-weight: 500; }
-.sc-bk button.sc-pill:hover { background: #f8fafc; }
-.sc-bk button.sc-pill[aria-pressed="true"] { background: var(--sc-navy); border-color: var(--sc-navy); color: #fff; }
+.sc-bk button.sc-pill:hover { background: var(--sc-subtle); }
+.sc-bk button.sc-pill[aria-pressed="true"] { background: var(--sc-accent-strong); border-color: var(--sc-accent-strong); color: #fff; }
 .sc-bk button.sc-pill[aria-pressed="true"] small { color: rgba(255,255,255,.7); }
 .sc-hist-search { position: relative; width: min(100%, 280px); }
-.sc-hist-search svg { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; }
+.sc-hist-search svg { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: var(--sc-faint); pointer-events: none; }
 .sc-bk .sc-hist-search input.sc-input { padding-left: 2.4rem; height: 40px; }
 .sc-hist-table-wrap { overflow-x: auto; }
 .sc-hist-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
-.sc-hist-table th { text-align: left; font-size: .75rem; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; color: var(--sc-muted); padding: .75rem 1rem; background: #fafbfd; border-bottom: 1px solid #eef2f7; white-space: nowrap; }
-.sc-hist-table td { padding: .85rem 1rem; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.sc-hist-table th { text-align: left; font-size: .75rem; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; color: var(--sc-muted); padding: .75rem 1rem; background: var(--sc-subtle); border-bottom: 1px solid var(--sc-border-soft); white-space: nowrap; }
+.sc-hist-table td { padding: .85rem 1rem; border-bottom: 1px solid var(--sc-neutral-bg); vertical-align: top; }
 .sc-hist-table tr:last-child td { border-bottom: 0; }
-.sc-hist-table tr.sc-past td { background: #fcfdfe; }
+.sc-hist-table tr.sc-past td { background: var(--sc-subtle); }
 .sc-hist-table td small { display: block; color: var(--sc-muted); font-size: .78rem; }
 .sc-hist-actions { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
+.sc-hist-num { text-align: center; }
+.sc-hist-purpose { max-width: 260px; }
+@media (max-width: 760px) {
+  .sc-hist-table thead { display: none; }
+  .sc-hist-table, .sc-hist-table tbody, .sc-hist-table tr, .sc-hist-table td { display: block; width: 100%; }
+  .sc-hist-table tr { padding: .8rem 1rem; border-bottom: 1px solid var(--sc-border-soft); }
+  .sc-hist-table td { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .3rem 0; border: 0; text-align: right; max-width: none; }
+  .sc-hist-table td[data-label]::before { content: attr(data-label); flex: none; font-size: .78rem; font-weight: 600; color: var(--sc-muted); text-align: left; }
+  .sc-hist-table td > strong, .sc-hist-table td small { text-align: right; }
+  .sc-hist-num { text-align: right; }
+  .sc-hist-actions { justify-content: flex-end; width: 100%; padding-top: .3rem; }
+}
 .sc-hist-empty { text-align: center; padding: 3rem 1.5rem; display: grid; justify-items: center; gap: .6rem; }
 .sc-hist-empty p { color: var(--sc-muted); max-width: 28rem; }
 `
@@ -147,9 +159,9 @@ export default function BookingHistory() {
         <div className="sc-hist-stats">
           <div className="sc-card sc-hist-stat"><strong>{stats.total}</strong><span>réservations au total</span></div>
           <div className="sc-card sc-hist-stat"><strong style={{ color: 'var(--sc-primary)' }}>{stats.upcoming}</strong><span>à venir</span></div>
-          <div className="sc-card sc-hist-stat"><strong style={{ color: '#15803d' }}>{stats.confirmed}</strong><span>confirmées</span></div>
-          <div className="sc-card sc-hist-stat"><strong style={{ color: '#b45309' }}>{stats.pending}</strong><span>en attente</span></div>
-          <div className="sc-card sc-hist-stat"><strong style={{ color: '#64748b' }}>{stats.cancelled + stats.rejected}</strong><span>annulées ou refusées</span></div>
+          <div className="sc-card sc-hist-stat"><strong style={{ color: 'var(--sc-success-text)' }}>{stats.confirmed}</strong><span>confirmées</span></div>
+          <div className="sc-card sc-hist-stat"><strong style={{ color: 'var(--sc-warning-text)' }}>{stats.pending}</strong><span>en attente</span></div>
+          <div className="sc-card sc-hist-stat"><strong style={{ color: 'var(--sc-muted)' }}>{stats.cancelled + stats.rejected}</strong><span>annulées ou refusées</span></div>
         </div>
       )}
 
@@ -209,16 +221,16 @@ export default function BookingHistory() {
                   const busy = busyId === b.id
                   return (
                     <tr key={b.id} className={isStarted(b) ? 'sc-past' : undefined}>
-                      {isAdmin && <td>{b.user_name}<small>{b.user_email}</small></td>}
-                      <td><strong>{b.facility_name}</strong><small>{b.facility_location}</small></td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{fmtDate(b.date)}</td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{b.start_time} – {b.end_time}</td>
-                      <td style={{ textAlign: 'center' }}>{b.attendees ?? '–'}</td>
-                      <td style={{ maxWidth: 260 }}>
+                      {isAdmin && <td data-label="Utilisateur">{b.user_name}<small>{b.user_email}</small></td>}
+                      <td data-label="Salle"><strong>{b.facility_name}</strong><small>{b.facility_location}</small></td>
+                      <td data-label="Date" style={{ whiteSpace: 'nowrap' }}>{fmtDate(b.date)}</td>
+                      <td data-label="Horaire" style={{ whiteSpace: 'nowrap' }}>{b.start_time} – {b.end_time}</td>
+                      <td data-label="Participants" className="sc-hist-num">{b.attendees ?? '–'}</td>
+                      <td data-label="Objet" className="sc-hist-purpose">
                         {b.purpose || <span className="sc-muted">–</span>}
                         {b.admin_notes && <small>Note : {b.admin_notes}</small>}
                       </td>
-                      <td><StatusBadge status={b.status} /></td>
+                      <td data-label="Statut"><StatusBadge status={b.status} /></td>
                       <td>
                         <div className="sc-hist-actions">
                           {canEdit(b) && (
@@ -260,7 +272,7 @@ export default function BookingHistory() {
             </button>
           </>}>
           <p>
-            <strong style={{ color: '#0f172a' }}>{cancelTarget.facility_name}</strong>, {fmtDate(cancelTarget.date)},{' '}
+            <strong style={{ color: 'var(--sc-text)' }}>{cancelTarget.facility_name}</strong>, {fmtDate(cancelTarget.date)},{' '}
             {cancelTarget.start_time} – {cancelTarget.end_time}.
           </p>
           <p>Le créneau sera libéré pour les autres utilisateurs. Cette action est définitive.</p>

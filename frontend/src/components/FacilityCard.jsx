@@ -3,14 +3,17 @@
 import { useEffect } from 'react'
 
 /* ── Types de salles (valeurs de l'API -> libellé, couleur, icône) ─────── */
+/** Couleurs par type : jetons --sc-type-* de index.css (adaptés au thème clair/sombre). */
+const TYPE_BG = (type) => `color-mix(in srgb, var(--sc-type-${type}) 13%, var(--sc-surface))`
+
 export const FACILITY_TYPES = {
-  room:       { label: 'Salle de cours', color: '#2152d9', bg: '#eef3ff' },
-  lab:        { label: 'Laboratoire',    color: '#7c3aed', bg: '#f4efff' },
-  auditorium: { label: 'Amphithéâtre',   color: '#0f766e', bg: '#e8f8f5' },
-  study_room: { label: 'Salle d\'étude', color: '#b45309', bg: '#fff6e5' },
-  sports:     { label: 'Terrain sportif', color: '#be123c', bg: '#fff0f3' },
-  gym:        { label: 'Salle de sport', color: '#c2410c', bg: '#fff3eb' },
-  other:      { label: 'Autre',          color: '#475569', bg: '#f1f5f9' },
+  room:       { label: 'Salle de cours', color: 'var(--sc-type-room)', bg: TYPE_BG('room') },
+  lab:        { label: 'Laboratoire',    color: 'var(--sc-type-lab)', bg: TYPE_BG('lab') },
+  auditorium: { label: 'Amphithéâtre',   color: 'var(--sc-type-auditorium)', bg: TYPE_BG('auditorium') },
+  study_room: { label: 'Salle d\'étude', color: 'var(--sc-type-study_room)', bg: TYPE_BG('study_room') },
+  sports:     { label: 'Terrain sportif', color: 'var(--sc-type-sports)', bg: TYPE_BG('sports') },
+  gym:        { label: 'Salle de sport', color: 'var(--sc-type-gym)', bg: TYPE_BG('gym') },
+  other:      { label: 'Autre',          color: 'var(--sc-type-other)', bg: TYPE_BG('other') },
 }
 
 export const typeInfo = (type) => FACILITY_TYPES[type] || FACILITY_TYPES.other
@@ -51,30 +54,30 @@ const STYLE_ID = 'sc-facility-card-styles'
 const css = `
 .sc-fcard {
   position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
-  background: #fff; border: 1px solid #e6ebf3; border-radius: 18px; color: #0f172a; text-align: left;
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--sc-surface); border: 1px solid var(--sc-border-soft); border-radius: 18px; color: var(--sc-text); text-align: left;
+  font-family: var(--sc-font);
   box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -14px rgba(15,23,42,.18);
   transition: transform .18s ease, box-shadow .18s ease, border-color .18s;
 }
-.sc-fcard:hover { transform: translateY(-3px); border-color: #d4dcea; box-shadow: 0 2px 4px rgba(15,23,42,.05), 0 20px 40px -18px rgba(15,23,42,.28); }
+.sc-fcard:hover { transform: translateY(-3px); border-color: var(--sc-border-strong); box-shadow: 0 2px 4px rgba(15,23,42,.05), 0 20px 40px -18px rgba(15,23,42,.28); }
 .sc-fcard.sc-inactive { opacity: .72; }
 .sc-fcard.sc-inactive:hover { transform: none; }
 .sc-fcard-media { position: relative; height: 128px; display: grid; place-items: center; overflow: hidden; }
 .sc-fcard-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sc-fcard-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(11,31,75,.35)); pointer-events: none; }
-.sc-fcard-media .sc-fcard-glyph { width: 56px; height: 56px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.85); box-shadow: 0 8px 24px -8px rgba(15,23,42,.25); }
+.sc-fcard-media .sc-fcard-glyph { width: 56px; height: 56px; padding: 14px; border-radius: 16px; background: color-mix(in srgb, var(--sc-surface) 88%, transparent); box-shadow: 0 8px 24px -8px rgba(15,23,42,.25); }
 .sc-fcard-badges { position: absolute; top: .75rem; left: .75rem; right: .75rem; display: flex; justify-content: space-between; gap: .5rem; z-index: 1; }
-.sc-fcard-badge { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 650; background: rgba(255,255,255,.94); box-shadow: 0 2px 8px rgba(15,23,42,.08); white-space: nowrap; }
-.sc-fcard-badge.sc-off { background: #0f172a; color: #fff; }
+.sc-fcard-badge { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 650; background: color-mix(in srgb, var(--sc-surface) 94%, transparent); box-shadow: 0 2px 8px rgba(15,23,42,.08); white-space: nowrap; }
+.sc-fcard-badge.sc-off { background: var(--sc-text); color: #fff; }
 .sc-fcard-body { display: flex; flex-direction: column; gap: .7rem; padding: 1rem 1.1rem 1.1rem; flex: 1; }
-.sc-fcard-title { margin: 0; font-size: 1.06rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; color: #0f172a; overflow-wrap: anywhere; }
-.sc-fcard-meta { display: flex; flex-wrap: wrap; gap: .4rem 1rem; color: #64748b; font-size: .84rem; }
+.sc-fcard-title { margin: 0; font-size: 1.06rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; color: var(--sc-text); overflow-wrap: anywhere; }
+.sc-fcard-meta { display: flex; flex-wrap: wrap; gap: .4rem 1rem; color: var(--sc-muted); font-size: .84rem; }
 .sc-fcard-meta span { display: inline-flex; align-items: center; gap: .35rem; }
-.sc-fcard-meta svg { width: 15px; height: 15px; color: #94a3b8; }
-.sc-fcard-desc { margin: 0; color: #475569; font-size: .86rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sc-fcard-meta svg { width: 15px; height: 15px; color: var(--sc-faint); }
+.sc-fcard-desc { margin: 0; color: var(--sc-text-3); font-size: .86rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sc-fcard-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
-.sc-fcard-tag { padding: .2rem .55rem; border-radius: 8px; background: #f1f5f9; color: #334155; font-size: .74rem; font-weight: 500; }
-.sc-fcard-tag.sc-warn { background: #fff7e6; color: #b45309; display: inline-flex; gap: .3rem; align-items: center; }
+.sc-fcard-tag { padding: .2rem .55rem; border-radius: 8px; background: var(--sc-neutral-bg); color: var(--sc-text-2); font-size: .74rem; font-weight: 500; }
+.sc-fcard-tag.sc-warn { background: var(--sc-warning-bg); color: var(--sc-warning-text); display: inline-flex; gap: .3rem; align-items: center; }
 .sc-fcard-tag.sc-warn svg { width: 12px; height: 12px; }
 .sc-fcard-actions { display: flex; gap: .5rem; margin-top: auto; padding-top: .35rem; }
 .sc-fcard button.sc-fcard-btn {
@@ -83,12 +86,12 @@ const css = `
   transition: background .15s, border-color .15s, color .15s, filter .15s;
 }
 .sc-fcard button.sc-fcard-btn svg { width: 16px; height: 16px; }
-.sc-fcard button.sc-primary { flex: 1; color: #fff; background: linear-gradient(180deg, #2a5ff0, #2152d9); box-shadow: 0 6px 16px -8px rgba(33,82,217,.7); }
+.sc-fcard button.sc-primary { flex: 1; color: #fff; background: linear-gradient(180deg, var(--sc-primary-2), var(--sc-primary)); box-shadow: 0 6px 16px -8px rgba(33,82,217,.7); }
 .sc-fcard button.sc-primary:hover:not(:disabled) { filter: brightness(1.07); }
-.sc-fcard button.sc-icon { width: 40px; padding: 0; color: #475569; background: #fff; border-color: #dbe2ee; }
-.sc-fcard button.sc-icon:hover { background: #f8fafc; border-color: #c3cde0; color: #0f172a; }
-.sc-fcard button.sc-icon.sc-danger:hover { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
-.sc-fcard button.sc-icon.sc-success:hover { color: #16a34a; border-color: #bbf7d0; background: #f0fdf4; }
+.sc-fcard button.sc-icon { width: 40px; padding: 0; color: var(--sc-text-3); background: var(--sc-surface); border-color: var(--sc-border); }
+.sc-fcard button.sc-icon:hover { background: var(--sc-subtle); border-color: var(--sc-border-strong); color: var(--sc-text); }
+.sc-fcard button.sc-icon.sc-danger:hover { color: var(--sc-danger); border-color: var(--sc-danger-bd); background: var(--sc-danger-bg); }
+.sc-fcard button.sc-icon.sc-success:hover { color: var(--sc-success); border-color: var(--sc-success-bd); background: var(--sc-success-bg); }
 .sc-fcard button.sc-fcard-btn:focus-visible { outline: 3px solid rgba(33,82,217,.3); outline-offset: 2px; }
 .sc-fcard button.sc-fcard-btn:disabled { opacity: .55; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .sc-fcard, .sc-fcard:hover { transition: none; transform: none; } }
@@ -126,7 +129,7 @@ export default function FacilityCard({ facility, onView, isAdmin = false, onEdit
   return (
     <article className={`sc-fcard${isActive ? '' : ' sc-inactive'}`} aria-label={name}>
       <div className="sc-fcard-media"
-        style={{ background: `linear-gradient(135deg, ${info.bg}, #ffffff 70%), ${info.bg}` }}>
+        style={{ background: `linear-gradient(135deg, ${info.bg}, var(--sc-surface) 70%), ${info.bg}` }}>
         {imageUrl
           ? <img src={imageUrl} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
           : <TypeIcon type={type} className="sc-fcard-glyph" style={{ color: info.color }} />}
